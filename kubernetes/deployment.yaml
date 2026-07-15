@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  name: devsecops-app
+  namespace: devsecops
+
+spec:
+
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: devsecops
+
+  template:
+
+    metadata:
+      labels:
+        app: devsecops
+
+    spec:
+
+      containers:
+
+      - name: app
+
+        image: acrdevsecopsdemo.azurecr.io/devsecops-demo:latest
+
+        imagePullPolicy: Always
+
+        ports:
+
+        - containerPort: 5000
+
+        env:
+
+        - name: ENVIRONMENT
+
+          value: Production
+
+        resources:
+
+          requests:
+            cpu: 100m
+            memory: 128Mi
+
+          limits:
+            cpu: 500m
+            memory: 512Mi
