@@ -1,27 +1,37 @@
-from flask import Flask, jsonify
+from flask import Flask, render_template, jsonify
 import os
 
 app = Flask(__name__)
 
+VERSION = "1.0.0"
+
 @app.route("/")
-def home():
-    return jsonify({
-        "application": "Azure DevSecOps Demo",
-        "status": "Running",
-        "environment": os.getenv("ENVIRONMENT", "Development")
-    })
+def index():
+    return render_template(
+        "index.html",
+        environment=os.getenv("ENVIRONMENT", "Development"),
+        version=VERSION
+    )
 
 @app.route("/health")
 def health():
     return jsonify({
-        "status":"UP"
+        "status": "UP"
     })
 
 @app.route("/version")
 def version():
     return jsonify({
-        "version":"1.0.0"
+        "version": VERSION
+    })
+
+@app.route("/api/info")
+def info():
+    return jsonify({
+        "application": "Azure DevSecOps Demo",
+        "environment": os.getenv("ENVIRONMENT", "Development"),
+        "version": VERSION
     })
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0",port=5000)
+    app.run(host="0.0.0.0", port=5000)

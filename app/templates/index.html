@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Azure DevSecOps Demo</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1> Azure DevSecOps Demo</h1>
+
+<p class="subtitle">
+Continuous Integration • Security • Kubernetes
+</p>
+
+<div class="grid">
+
+<div class="card">
+
+<h2>Application</h2>
+
+<p>Python Flask</p>
+
+</div>
+
+<div class="card">
+
+<h2>Status</h2>
+
+<p class="green">Running</p>
+
+</div>
+
+<div class="card">
+
+<h2>Environment</h2>
+
+<p>{{ environment }}</p>
+
+</div>
+
+<div class="card">
+
+<h2>Version</h2>
+
+<p>{{ version }}</p>
+
+</div>
+
+</div>
+
+<h2>Security Pipeline</h2>
+
+<div class="tools">
+
+<div>✔ GitLeaks</div>
+
+<div>✔ SonarQube</div>
+
+<div>✔ Trivy</div>
+
+<div>✔ OWASP Dependency Check</div>
+
+<div>✔ Azure DevOps</div>
+
+<div>✔ AKS</div>
+
+</div>
+
+<h2>Available APIs</h2>
+
+<table>
+
+<tr>
+
+<th>Endpoint</th>
+
+<th>Description</th>
+
+</tr>
+
+<tr>
+
+<td>/health</td>
+
+<td>Health Check</td>
+
+</tr>
+
+<tr>
+
+<td>/version</td>
+
+<td>Application Version</td>
+
+</tr>
+
+<tr>
+
+<td>/api/info</td>
+
+<td>Application Details</td>
+
+</tr>
+
+</table>
+
+<footer>
+
+Azure DevSecOps Assignment Demo
+
+</footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+
+</html>
