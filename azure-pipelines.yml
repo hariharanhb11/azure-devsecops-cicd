@@ -2,16 +2,31 @@ trigger:
 - main
 
 pool:
-  name: Default
+  name: Default   # Replace with your actual agent pool name if different
 
 steps:
 
 - checkout: self
 
 - script: |
-    echo PATH=%PATH%
+    echo ===== HOST =====
+    hostname
+
+    echo ===== PYTHON =====
     where python
-    where py
     python --version
-    py --version
-  displayName: Verify Python
+
+    echo ===== PIP =====
+    where pip
+    python -m pip --version
+
+    echo ===== JAVA =====
+    java -version
+
+    echo ===== DOCKER =====
+    docker --version
+
+    echo ===== GIT =====
+    git --version
+
+  displayName: Verify Self Hosted Agent
