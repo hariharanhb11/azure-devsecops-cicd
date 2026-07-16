@@ -1,0 +1,6 @@
+projectKey=security-devsecops-demo
+serverUrl=http://localhost:9000
+serverVersion=9.9.8.100196
+dashboardUrl=http://localhost:9000/dashboard?id=security-devsecops-demo
+ceTaskId=AZ9qKUhfEAH9vOTL6dWz
+ceTaskUrl=http://localhost:9000/api/ce/task?id=AZ9qKUhfEAH9vOTL6dWz
