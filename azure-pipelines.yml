@@ -25,3 +25,5 @@ steps:
     python -m pip install --upgrade pip
     python -m pip install -r app/requirements.txt
   displayName: Install Dependencies
+
+  
