@@ -116,6 +116,62 @@ stages:
 
       displayName: Run SonarQube Analysis
 
+- stage: DependencyCheck
+  displayName: OWASP Dependency Check
+  dependsOn: SonarQube
+
+  jobs:
+  - job: DependencyCheck
+
+    steps:
+
+    - checkout: self
+
+    - script: |
+        if not exist reports mkdir reports
+
+        dependency-check.bat ^
+          --project DevSecOps-Demo ^
+          --scan app ^
+          --format HTML ^
+          --format JSON ^
+          --format XML ^
+          --out reports
+      displayName: Run Dependency Check
+
+    - task: PublishBuildArtifacts@1
+      condition: always()
+      inputs:
+        PathtoPublish: reports
+        ArtifactName: DependencyCheckReport
+
+- stage: TrivyFilesystem
+  displayName: Trivy Filesystem Scan
+  dependsOn: DependencyCheck
+
+  jobs:
+
+  - job: TrivyFS
+
+    steps:
+
+    - checkout: self
+
+    - script: |
+        if not exist reports mkdir reports
+
+        trivy fs ^
+          --format json ^
+          --output reports\trivy-fs-report.json ^
+          app
+      displayName: Run Trivy Filesystem Scan
+
+    - task: PublishBuildArtifacts@1
+      condition: always()
+      inputs:
+        PathtoPublish: reports
+        ArtifactName: TrivyFilesystemReport
+
 
 # ==========================================================
 # Stage 4 - Docker Build
@@ -142,6 +198,31 @@ stages:
         app
 
       displayName: Build Docker Image
+
+- stage: TrivyImage
+  displayName: Trivy Image Scan
+  dependsOn: DockerBuild
+
+  jobs:
+
+  - job: ImageScan
+
+    steps:
+
+    - script: |
+        if not exist reports mkdir reports
+
+        trivy image ^
+          --format json ^
+          --output reports\trivy-image-report.json ^
+          hariharanhb11/devsecops-demo:latest
+      displayName: Scan Docker Image
+
+    - task: PublishBuildArtifacts@1
+      condition: always()
+      inputs:
+        PathtoPublish: reports
+        ArtifactName: TrivyImageReport
 
 
 # ==========================================================
@@ -171,4 +252,24 @@ stages:
 
       displayName: Push Docker Image
 
-      
+- stage: DeployAKS
+  displayName: Deploy to AKS
+  dependsOn: DockerPush
+
+  jobs:
+
+  - job: Deploy
+
+    steps:
+
+    - checkout: self
+
+    - script: |
+        kubectl apply -f kubernetes\deployment.yaml
+        kubectl apply -f kubernetes\service.yaml
+      displayName: Deploy to AKS
+
+    - script: |
+        kubectl rollout status deployment/devsecops-app -n devsecops
+      displayName: Verify Deployment
+
