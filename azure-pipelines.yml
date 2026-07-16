@@ -18,11 +18,9 @@ stages:
   displayName: Verify Environment
 
   jobs:
-
   - job: Verify
 
     steps:
-
     - checkout: self
 
     - script: |
@@ -47,6 +45,9 @@ stages:
         echo ===== SonarScanner =====
         sonar-scanner -v
 
+        echo ===== Trivy =====
+        trivy --version
+
       displayName: Verify Installed Tools
 
     - script: |
@@ -54,23 +55,18 @@ stages:
         python -m pip install -r app\requirements.txt
       displayName: Install Python Dependencies
 
-
 # ==========================================================
-# Stage 2 - Secret Scan
+# Stage 2 - GitLeaks
 # ==========================================================
 
 - stage: GitLeaks
-
+  displayName: GitLeaks Secret Scan
   dependsOn: Verify
 
-  displayName: GitLeaks Secret Scan
-
   jobs:
-
   - job: SecretScan
 
     steps:
-
     - checkout: self
 
     - script: |
@@ -84,29 +80,25 @@ stages:
       displayName: Run GitLeaks
 
     - task: PublishBuildArtifacts@1
+      displayName: Publish GitLeaks Report
       condition: always()
 
       inputs:
         PathtoPublish: reports
         ArtifactName: GitLeaksReport
 
-
 # ==========================================================
 # Stage 3 - SonarQube
 # ==========================================================
 
 - stage: SonarQube
-
+  displayName: SonarQube Code Analysis
   dependsOn: GitLeaks
 
-  displayName: SonarQube Code Analysis
-
   jobs:
-
   - job: Sonar
 
     steps:
-
     - checkout: self
 
     - script: |
@@ -116,80 +108,88 @@ stages:
 
       displayName: Run SonarQube Analysis
 
-- stage: DependencyCheck
-  displayName: OWASP Dependency Check
-  dependsOn: SonarQube
+# ==========================================================
+# Stage 4 - OWASP Dependency Check
+# Uncomment after first NVD database download is completed
+# ==========================================================
 
-  jobs:
-  - job: DependencyCheck
+#
+# - stage: DependencyCheck
+#   displayName: OWASP Dependency Check
+#   dependsOn: SonarQube
+#
+#   jobs:
+#   - job: DependencyCheck
+#
+#     steps:
+#
+#     - checkout: self
+#
+#     - script: |
+#         if not exist reports mkdir reports
+#
+#         "C:\Tools\dependency-check\dependency-check\bin\dependency-check.bat" ^
+#           --project DevSecOps-Demo ^
+#           --scan app ^
+#           --format HTML ^
+#           --format JSON ^
+#           --format XML ^
+#           --out reports
+#
+#       displayName: Run Dependency Check
+#
+#     - task: PublishBuildArtifacts@1
+#       displayName: Publish Dependency Report
+#       condition: always()
+#
+#       inputs:
+#         PathtoPublish: reports
+#         ArtifactName: DependencyCheckReport
 
-    steps:
-
-    - checkout: self
-
-    - script: |
-        if not exist reports mkdir reports
-
-        "C:\Tools\dependency-check\dependency-check\bin\dependency-check.bat" ^
-          --project DevSecOps-Demo ^
-          --scan app ^
-          --format HTML ^
-          --format JSON ^
-          --format XML ^
-          --out reports
-      displayName: Run Dependency Check
-
-    - task: PublishBuildArtifacts@1
-      displayName: Publish Dependency Check Report
-      condition: always()
-      inputs:
-        PathtoPublish: reports
-        ArtifactName: DependencyCheckReport
+# ==========================================================
+# Stage 5 - Trivy Filesystem Scan
+# ==========================================================
 
 - stage: TrivyFilesystem
   displayName: Trivy Filesystem Scan
-  dependsOn: DependencyCheck
+  dependsOn: SonarQube
 
   jobs:
-
   - job: TrivyFS
 
     steps:
-
     - checkout: self
 
     - script: |
         if not exist reports mkdir reports
 
         trivy fs ^
-          --format json ^
-          --output reports\trivy-fs-report.json ^
-          app
+        --format json ^
+        --output reports\trivy-fs-report.json ^
+        app
+
       displayName: Run Trivy Filesystem Scan
 
     - task: PublishBuildArtifacts@1
+      displayName: Publish Trivy Filesystem Report
       condition: always()
+
       inputs:
         PathtoPublish: reports
         ArtifactName: TrivyFilesystemReport
 
-
 # ==========================================================
-# Stage 4 - Docker Build
+# Stage 6 - Docker Build
 # ==========================================================
 
 - stage: DockerBuild
-
-  dependsOn: SonarQube
-
   displayName: Docker Build
+  dependsOn: TrivyFilesystem
 
   jobs:
-
   - job: Build
 
     steps:
-
     - checkout: self
 
     - script: |
@@ -200,77 +200,79 @@ stages:
 
       displayName: Build Docker Image
 
+# ==========================================================
+# Stage 7 - Trivy Image Scan
+# ==========================================================
+
 - stage: TrivyImage
   displayName: Trivy Image Scan
   dependsOn: DockerBuild
 
   jobs:
-
   - job: ImageScan
 
     steps:
-
     - script: |
         if not exist reports mkdir reports
 
         trivy image ^
-          --format json ^
-          --output reports\trivy-image-report.json ^
-          hariharanhb11/devsecops-demo:latest
-      displayName: Scan Docker Image
+        --format json ^
+        --output reports\trivy-image-report.json ^
+        $(dockerHubUser)/$(imageName):latest
+
+      displayName: Run Trivy Image Scan
 
     - task: PublishBuildArtifacts@1
+      displayName: Publish Trivy Image Report
       condition: always()
+
       inputs:
         PathtoPublish: reports
         ArtifactName: TrivyImageReport
 
-
 # ==========================================================
-# Stage 5 - Docker Push
+# Stage 8 - Docker Push
 # ==========================================================
 
 - stage: DockerPush
-
-  dependsOn: DockerBuild
-
-  displayName: Push Image to Docker Hub
+  displayName: Push Docker Image
+  dependsOn: TrivyImage
 
   jobs:
-
   - job: Push
 
     steps:
-
     - script: |
         echo $(DOCKER_PASSWORD) | docker login ^
         -u $(DOCKER_USERNAME) ^
         --password-stdin
 
         docker push $(dockerHubUser)/$(imageName):$(Build.BuildId)
-
         docker push $(dockerHubUser)/$(imageName):latest
 
       displayName: Push Docker Image
+
+# ==========================================================
+# Stage 9 - Deploy to AKS
+# ==========================================================
 
 - stage: DeployAKS
   displayName: Deploy to AKS
   dependsOn: DockerPush
 
   jobs:
-
   - job: Deploy
 
     steps:
-
     - checkout: self
 
     - script: |
         kubectl apply -f kubernetes\deployment.yaml
         kubectl apply -f kubernetes\service.yaml
-      displayName: Deploy to AKS
+
+      displayName: Deploy Application
 
     - script: |
         kubectl rollout status deployment/devsecops-app -n devsecops
-      displayName: Verify Deployment
 
+      displayName: Verify Deployment
