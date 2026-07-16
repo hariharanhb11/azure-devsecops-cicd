@@ -38,19 +38,17 @@ steps:
 - script: |
     mkdir -p reports
 
-    set +e
-
     ./gitleaks dir app \
-      --report-format sarif \
-      --report-path reports/gitleaks-report.sarif
-
-    GITLEAKS_EXIT=$?
-
-    ./gitleaks dir app \
+      --config security/gitleaks.toml \
+      --verbose \
       --report-format json \
       --report-path reports/gitleaks-report.json
 
-    exit $GITLEAKS_EXIT
+    ./gitleaks dir app \
+      --config security/gitleaks.toml \
+      --verbose \
+      --report-format sarif \
+      --report-path reports/gitleaks-report.sarif
   displayName: Secret Scan
 
 - task: PublishBuildArtifacts@1
