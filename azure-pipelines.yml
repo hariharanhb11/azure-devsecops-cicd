@@ -39,12 +39,10 @@ steps:
     mkdir -p reports
 
     ./gitleaks dir . \
-      --source . \
       --report-format sarif \
       --report-path reports/gitleaks-report.sarif
 
     ./gitleaks dir . \
-      --source . \
       --report-format json \
       --report-path reports/gitleaks-report.json
   displayName: Secret Scan
