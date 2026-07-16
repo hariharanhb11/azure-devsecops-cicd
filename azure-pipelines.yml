@@ -4,72 +4,24 @@ trigger:
 pool:
   name: Default
 
-variables:
-  imageName: 'devsecops-demo'
-  dockerHubUser: 'hariharanhb11'
-
 steps:
 
 - checkout: self
 
-- task: UsePythonVersion@0
-  inputs:
-    versionSpec: '3.12'
+- script: |
+    echo Agent Ready
+    hostname
+
+    python --version
+
+    java -version
+
+    docker --version
+
+    git --version
+  displayName: Verify Build Agent
 
 - script: |
     python -m pip install --upgrade pip
-    pip install -r app/requirements.txt
+    python -m pip install -r app/requirements.txt
   displayName: Install Dependencies
-
-- script: |
-    set -e
-
-    GITLEAKS_VERSION=8.24.2
-
-    wget https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
-
-    tar -xzf gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
-
-    chmod +x gitleaks
-
-    ./gitleaks version
-  displayName: Install GitLeaks
-
-- script: |
-    mkdir -p reports
-
-    ./gitleaks dir app \
-      --config security/gitleaks.toml \
-      --verbose \
-      --report-format json \
-      --report-path reports/gitleaks-report.json
-
-    ./gitleaks dir app \
-      --config security/gitleaks.toml \
-      --verbose \
-      --report-format sarif \
-      --report-path reports/gitleaks-report.sarif
-  displayName: Secret Scan
-
-- task: PublishBuildArtifacts@1
-  displayName: Publish GitLeaks Report
-  condition: always()
-  inputs:
-    PathtoPublish: reports
-    ArtifactName: SecurityReports
-
-- script: |
-    docker build \
-      -t $(dockerHubUser)/$(imageName):$(Build.BuildId) \
-      -t $(dockerHubUser)/$(imageName):latest \
-      ./app
-  displayName: Build Docker Image
-
-- script: |
-    echo "$(DOCKER_PASSWORD)" | docker login \
-      -u "$(DOCKER_USERNAME)" \
-      --password-stdin
-
-    docker push $(dockerHubUser)/$(imageName):$(Build.BuildId)
-    docker push $(dockerHubUser)/$(imageName):latest
-  displayName: Push Image to Docker Hub
