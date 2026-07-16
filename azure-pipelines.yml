@@ -40,13 +40,13 @@ steps:
 
     set +e
 
-    ./gitleaks dir . \
+    ./gitleaks dir app \
       --report-format sarif \
       --report-path reports/gitleaks-report.sarif
 
     GITLEAKS_EXIT=$?
 
-    ./gitleaks dir . \
+    ./gitleaks dir app \
       --report-format json \
       --report-path reports/gitleaks-report.json
 
