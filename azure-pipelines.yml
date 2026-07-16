@@ -22,6 +22,25 @@ steps:
   displayName: Install Dependencies
 
 - script: |
+    curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/install.sh | sh
+
+    ./gitleaks version
+  displayName: Install GitLeaks
+
+- script: |
+    ./gitleaks detect \
+      --source . \
+      --report-format sarif \
+      --report-path gitleaks-report.sarif
+
+  displayName: Secret Scan
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: gitleaks-report.sarif
+    ArtifactName: SecurityReports
+
+- script: |
     docker build \
       -t $(dockerHubUser)/$(imageName):$(Build.BuildId) \
       -t $(dockerHubUser)/$(imageName):latest \
