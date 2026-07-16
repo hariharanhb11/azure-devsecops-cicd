@@ -38,16 +38,24 @@ steps:
 - script: |
     mkdir -p reports
 
+    set +e
+
     ./gitleaks dir . \
       --report-format sarif \
       --report-path reports/gitleaks-report.sarif
 
+    GITLEAKS_EXIT=$?
+
     ./gitleaks dir . \
       --report-format json \
       --report-path reports/gitleaks-report.json
+
+    exit $GITLEAKS_EXIT
   displayName: Secret Scan
 
 - task: PublishBuildArtifacts@1
+  displayName: Publish GitLeaks Report
+  condition: always()
   inputs:
     PathtoPublish: reports
     ArtifactName: SecurityReports
