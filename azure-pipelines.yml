@@ -9,21 +9,9 @@ steps:
 - checkout: self
 
 - script: |
-    echo Agent Ready
-    hostname
-
+    echo PATH=%PATH%
+    where python
+    where py
     python --version
-
-    java -version
-
-    docker --version
-
-    git --version
-  displayName: Verify Build Agent
-
-- script: |
-    python -m pip install --upgrade pip
-    python -m pip install -r app/requirements.txt
-  displayName: Install Dependencies
-
-  
+    py --version
+  displayName: Verify Python
