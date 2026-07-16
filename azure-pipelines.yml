@@ -38,12 +38,12 @@ steps:
 - script: |
     mkdir -p reports
 
-    ./gitleaks dir \
+    ./gitleaks dir . \
       --source . \
       --report-format sarif \
       --report-path reports/gitleaks-report.sarif
 
-    ./gitleaks dir \
+    ./gitleaks dir . \
       --source . \
       --report-format json \
       --report-path reports/gitleaks-report.json
