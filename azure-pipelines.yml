@@ -22,22 +22,36 @@ steps:
   displayName: Install Dependencies
 
 - script: |
-    curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/install.sh | sh
+    set -e
+
+    GITLEAKS_VERSION=8.24.2
+
+    wget https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+
+    tar -xzf gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+
+    chmod +x gitleaks
 
     ./gitleaks version
   displayName: Install GitLeaks
 
 - script: |
+    mkdir -p reports
+
     ./gitleaks detect \
       --source . \
       --report-format sarif \
-      --report-path gitleaks-report.sarif
+      --report-path reports/gitleaks-report.sarif
 
+    ./gitleaks detect \
+      --source . \
+      --report-format json \
+      --report-path reports/gitleaks-report.json
   displayName: Secret Scan
 
 - task: PublishBuildArtifacts@1
   inputs:
-    PathtoPublish: gitleaks-report.sarif
+    PathtoPublish: reports
     ArtifactName: SecurityReports
 
 - script: |
