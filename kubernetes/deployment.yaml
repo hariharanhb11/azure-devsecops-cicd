@@ -26,7 +26,7 @@ spec:
 
       - name: app
 
-        image: acrdevsecopsdemo.azurecr.io/devsecops-demo:latest
+        image: hariharanhb11/devsecops-demo:v1
 
         imagePullPolicy: Always
 
@@ -49,3 +49,5 @@ spec:
           limits:
             cpu: 500m
             memory: 512Mi
+
+            

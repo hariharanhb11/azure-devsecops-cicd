@@ -1,2 +1,38 @@
 trigger:
 - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  imageName: 'devsecops-demo'
+  dockerHubUser: 'hariharanhb11'
+
+steps:
+
+- checkout: self
+
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '3.12'
+
+- script: |
+    python -m pip install --upgrade pip
+    pip install -r app/requirements.txt
+  displayName: Install Dependencies
+
+- script: |
+    docker build \
+      -t $(dockerHubUser)/$(imageName):$(Build.BuildId) \
+      -t $(dockerHubUser)/$(imageName):latest \
+      ./app
+  displayName: Build Docker Image
+
+- script: |
+    echo "$(DOCKER_PASSWORD)" | docker login \
+      -u "$(DOCKER_USERNAME)" \
+      --password-stdin
+
+    docker push $(dockerHubUser)/$(imageName):$(Build.BuildId)
+    docker push $(dockerHubUser)/$(imageName):latest
+  displayName: Push Image to Docker Hub
