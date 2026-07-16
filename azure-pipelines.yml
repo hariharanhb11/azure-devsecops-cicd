@@ -130,7 +130,7 @@ stages:
     - script: |
         if not exist reports mkdir reports
 
-        dependency-check.bat ^
+        "C:\Tools\dependency-check\dependency-check\bin\dependency-check.bat" ^
           --project DevSecOps-Demo ^
           --scan app ^
           --format HTML ^
@@ -140,6 +140,7 @@ stages:
       displayName: Run Dependency Check
 
     - task: PublishBuildArtifacts@1
+      displayName: Publish Dependency Check Report
       condition: always()
       inputs:
         PathtoPublish: reports
