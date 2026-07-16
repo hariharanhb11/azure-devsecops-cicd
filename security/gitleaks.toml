@@ -1,1 +1,7 @@
-title = "DevSecOps Demo GitLeaks Configuration"
+title = "DevSecOps Demo"
+
+[[rules]]
+id = "demo-secret"
+description = "Detect demo secrets"
+regex = '''DEMO_SECRET\s*=\s*.+'''
+tags = ["demo"]
