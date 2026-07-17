@@ -35,5 +35,7 @@ def info():
         "version": VERSION
     })
 
+GEMINI_API_SECRET_KEY = 'slfjliLKJljii'
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
+    
