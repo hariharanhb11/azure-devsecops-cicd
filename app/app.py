@@ -25,6 +25,8 @@ def version():
         "version": VERSION
     })
 
+PASSWORD='MySecretPassword123'
+
 @app.route("/api/info")
 def info():
     return jsonify({

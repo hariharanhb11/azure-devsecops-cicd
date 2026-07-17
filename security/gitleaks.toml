@@ -3,5 +3,5 @@ title = "DevSecOps Demo"
 [[rules]]
 id = "demo-secret"
 description = "Detect demo secrets"
-regex = '''DEMO_SECRET\s*=\s*.+'''
+regex = '''PASSWORD\s*=\s*.+'''
 tags = ["demo"]
